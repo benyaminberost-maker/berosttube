@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Berost Tube</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="brand">
+        <div class="logo">B</div>
+        <span>Berost <b>Tube</b></span>
+    </div>
+
+    <div class="search-box">
+        <input
+            id="searchInput"
+            type="text"
+            placeholder="جستجوی ویدیو..."
+        >
+        <button id="searchBtn">🔍</button>
+    </div>
+
+    <button class="upload-top" id="openUpload">
+        ＋
+    </button>
+
+</header>
+
+
+<aside class="sidebar">
+
+    <button class="side-item active" data-page="home">
+        🏠
+        <span>خانه</span>
+    </button>
+
+    <button class="side-item" data-page="short">
+        🎬
+        <span>ویدیوهای کوتاه</span>
+    </button>
+
+    <button class="side-item" data-page="long">
+        📺
+        <span>ویدیوهای بلند</span>
+    </button>
+
+</aside>
+
+
+<main class="content">
+
+    <section class="hero">
+
+        <div>
+            <h1>Berost Tube</h1>
+
+            <p>
+                ویدیوهای کوتاه و بلند را در یکجا تماشا کنید.
+            </p>
+        </div>
+
+        <button id="heroUpload">
+            ＋ آپلود ویدیو
+        </button>
+
+    </section>
+
+
+    <div class="section-title">
+        <h2 id="sectionTitle">ویدیوهای جدید</h2>
+    </div>
+
+
+    <div id="loading" class="loading">
+        در حال دریافت ویدیوها...
+    </div>
+
+
+    <div id="videoGrid" class="video-grid"></div>
+
+</main>
+
+
+<!-- PLAYER -->
+
+<div id="playerModal" class="modal">
+
+    <div class="player-box">
+
+        <button class="close" id="closePlayer">
+            ×
+        </button>
+
+        <video id="player" controls></video>
+
+        <div class="player-info">
+
+            <h2 id="playerTitle"></h2>
+
+            <div class="views" id="playerViews"></div>
+
+            <p id="playerDescription"></p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- UPLOAD -->
+
+<div id="uploadModal" class="modal">
+
+    <div class="upload-box">
+
+        <button class="close" id="closeUpload">
+            ×
+        </button>
+
+        <h2>آپلود ویدیو</h2>
+
+        <div id="passwordStep">
+
+            <p>برای ورود به پنل آپلود رمز را وارد کنید.</p>
+
+            <input
+                id="uploadPassword"
+                type="password"
+                placeholder="رمز آپلود"
+            >
+
+            <button id="passwordBtn">
+                ورود
+            </button>
+
+            <div id="passwordError"></div>
+
+        </div>
+
+
+        <div id="uploadStep" class="hidden">
+
+            <label>نوع ویدیو</label>
+
+            <div class="type-buttons">
+
+                <button
+                    class="type-btn selected"
+                    data-type="short"
+                >
+                    🎬 کوتاه
+                </button>
+
+                <button
+                    class="type-btn"
+                    data-type="long"
+                >
+                    📺 بلند
+                </button>
+
+            </div>
+
+
+            <label>فایل ویدیو</label>
+
+            <input
+                id="videoFile"
+                type="file"
+                accept="video/*"
+            >
+
+
+            <label>تصویر بندانگشتی</label>
+
+            <input
+                id="thumbnailFile"
+                type="file"
+                accept="image/*"
+            >
+
+
+            <label>عنوان</label>
+
+            <input
+                id="videoTitle"
+                type="text"
+                placeholder="عنوان ویدیو"
+            >
+
+
+            <label>توضیحات</label>
+
+            <textarea
+                id="videoDescription"
+                placeholder="توضیحات ویدیو..."
+            ></textarea>
+
+
+            <button id="uploadBtn" class="upload-button">
+                🚀 آپلود
+            </button>
+
+            <div id="uploadStatus"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+</body>
+</html>

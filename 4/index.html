@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>پاکسازی ویدیوها</title>
+</head>
+
+<body>
+
+    <h2>🗑 پاکسازی کامل ویدیوها</h2>
+
+    <p>
+        با زدن دکمه زیر تمام ویدیوهای ثبت‌شده و فایل‌های مربوط به آنها
+        از Storage حذف می‌شوند.
+    </p>
+
+    <button
+        id="deleteAll"
+        onclick="deleteEverything()">
+
+        🗑 حذف تمام ویدیوها
+
+    </button>
+
+    <p id="status"></p>
+
+
+<script>
+
+const SUPABASE_URL =
+    "https://krmpxadhdqxsbwpeylrn.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_YdkoYg6ffbW9hzlgF3SAog_s49_gE4N";
+
+const BUCKET =
+    "shorts";
+
+
+async function deleteEverything() {
+
+    const status =
+        document.getElementById("status");
+
+    const button =
+        document.getElementById("deleteAll");
+
+
+    const confirmDelete =
+        confirm(
+            "⚠️ مطمئنی؟ تمام ویدیوها و فایل‌های آنها حذف می‌شوند و قابل برگشت نیستند."
+        );
+
+
+    if (!confirmDelete) {
+        return;
+    }
+
+
+    button.disabled = true;
+
+    status.textContent =
+        "⏳ در حال پیدا کردن ویدیوها...";
+
+
+    try {
+
+        /* =========================
+           1. دریافت رکوردهای videos
+        ========================= */
+
+        const videosResponse =
+            await fetch(
+                SUPABASE_URL +
+                "/rest/v1/videos?select=*",
+                {
+                    headers: {
+                        "apikey":
+                            SUPABASE_KEY,
+
+                        "Authorization":
+                            "Bearer " +
+                            SUPABASE_KEY
+                    }
+                }
+            );
+
+
+        if (!videosResponse.ok) {
+
+            throw new Error(
+                "دریافت جدول videos ناموفق بود."
+            );
+
+        }
+
+
+        const videos =
+            await videosResponse.json();
+
+
+        /* =========================
+           2. پیدا کردن فایل‌ها
+        ========================= */
+
+        const files = [];
+
+
+        for (
+            const video of videos
+        ) {
+
+            addFileFromUrl(
+                video.video_url,
+                files
+            );
+
+
+            addFileFromUrl(
+                video.thumbnail_url,
+                files
+            );
+
+        }
+
+
+        /* =========================
+           3. حذف فایل‌های Storage
+        ========================= */
+
+        if (files.length > 0) {
+
+            status.textContent =
+                "⏳ در حال حذف فایل‌های Storage...";
+
+
+            const storageResponse =
+                await fetch(
+                    SUPABASE_URL +
+                    "/storage/v1/object/" +
+                    BUCKET,
+                    {
+                        method: "DELETE",
+
+                        headers: {
+                            "apikey":
+                                SUPABASE_KEY,
+
+                            "Authorization":
+                                "Bearer " +
+                                SUPABASE_KEY,
+
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body:
+                            JSON.stringify({
+                                prefixes:
+                                    files
+                            })
+                    }
+                );
+
+
+            if (!storageResponse.ok) {
+
+                const errorText =
+                    await storageResponse.text();
+
+                throw new Error(
+                    "حذف فایل‌ها ناموفق بود: " +
+                    errorText
+                );
+
+            }
+
+        }
+
+
+        /* =========================
+           4. حذف رکوردهای videos
+        ========================= */
+
+        status.textContent =
+            "⏳ در حال پاک کردن جدول videos...";
+
+
+        const deleteResponse =
+            await fetch(
+                SUPABASE_URL +
+                "/rest/v1/videos?id=not.is.null",
+                {
+                    method: "DELETE",
+
+                    headers: {
+                        "apikey":
+                            SUPABASE_KEY,
+
+                        "Authorization":
+                            "Bearer " +
+                            SUPABASE_KEY,
+
+                        "Prefer":
+                            "return=minimal"
+                    }
+                }
+            );
+
+
+        if (!deleteResponse.ok) {
+
+            const errorText =
+                await deleteResponse.text();
+
+            throw new Error(
+                "حذف رکوردهای جدول ناموفق بود: " +
+                errorText
+            );
+
+        }
+
+
+        /* =========================
+           پایان
+        ========================= */
+
+        status.textContent =
+            "✅ تمام ویدیوها و رکوردهای آنها پاک شدند.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "❌ " +
+            error.message;
+
+        button.disabled = false;
+
+    }
+
+}
+
+
+/* =================================
+   تبدیل URL فایل به مسیر Storage
+================================= */
+
+function addFileFromUrl(
+    url,
+    files
+) {
+
+    if (!url) {
+        return;
+    }
+
+
+    try {
+
+        const parsed =
+            new URL(url);
+
+
+        const marker =
+            "/storage/v1/object/public/" +
+            BUCKET +
+            "/";
+
+
+        const index =
+            parsed.pathname.indexOf(
+                marker
+            );
+
+
+        if (index !== -1) {
+
+            const path =
+                parsed.pathname.substring(
+                    index +
+                    marker.length
+                );
+
+
+            if (
+                path &&
+                !files.includes(path)
+            ) {
+
+                files.push(
+                    decodeURIComponent(path)
+                );
+
+            }
+
+        }
+
+    } catch (error) {
+
+        console.log(
+            "URL نامعتبر:",
+            url
+        );
+
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Berost</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            background: #080808;
+            color: white;
+
+            font-family:
+                Tahoma,
+                Arial,
+                sans-serif;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            overflow: hidden;
+        }
+
+        .loading-page {
+            width: min(90%, 500px);
+            text-align: center;
+        }
+
+        .title {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .progress {
+            width: 100%;
+            height: 18px;
+
+            background: #222;
+
+            border:
+                1px solid #333;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+
+            background: #65d46e;
+
+            border-radius: 20px;
+
+            transition:
+                width .08s linear;
+        }
+
+        .percent {
+            margin-top: 10px;
+
+            color: #999;
+
+            font-size: 13px;
+        }
+
+        .tree {
+            margin-top: 25px;
+
+            font-size: 65px;
+        }
+
+        .developer {
+            margin-top: 30px;
+
+            padding: 11px 18px;
+
+            border: 1px solid #333;
+
+            border-radius: 8px;
+
+            background: #151515;
+
+            color: #ddd;
+
+            cursor: pointer;
+        }
+
+        .developer:hover {
+            background: #202020;
+        }
+
+        .blocked {
+            width: min(90%, 500px);
+
+            text-align: center;
+
+            display: none;
+        }
+
+        .blocked h1 {
+            font-size: 23px;
+        }
+
+        .blocked p {
+            color: #aaa;
+
+            line-height: 1.8;
+        }
+
+        .blocked button {
+            padding: 12px 22px;
+
+            border: 0;
+
+            border-radius: 8px;
+
+            background: #65d46e;
+
+            color: #000;
+
+            cursor: pointer;
+        }
+
+        .password-box {
+            display: none;
+
+            margin-top: 20px;
+        }
+
+        .password-box input {
+            width: 100%;
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            border: 1px solid #333;
+
+            background: #111;
+
+            color: white;
+
+            outline: none;
+        }
+
+        .password-box button {
+            margin-top: 10px;
+
+            width: 100%;
+
+            padding: 11px;
+
+            border: 0;
+
+            border-radius: 8px;
+
+            background: #65d46e;
+
+            cursor: pointer;
+        }
+
+        #error {
+            color: #ff5555;
+
+            font-size: 12px;
+
+            margin-top: 8px;
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     LOADING
+========================= -->
+
+<div
+    id="loadingPage"
+    class="loading-page">
+
+    <div class="title">
+        Berost
+    </div>
+
+
+    <div class="progress">
+
+        <div
+            id="progressFill"
+            class="progress-fill">
+        </div>
+
+    </div>
+
+
+    <div
+        id="percent"
+        class="percent">
+
+        0%
+
+    </div>
+
+
+    <div class="tree">
+        🌳😴
+    </div>
+
+
+    <button
+        id="developerButton"
+        class="developer">
+
+        👨‍💻 شما برنامه‌نویس هستید؟
+
+    </button>
+
+
+    <div
+        id="passwordBox"
+        class="password-box">
+
+        <input
+            id="password"
+            type="password"
+            placeholder="رمز عبور"
+        >
+
+        <button
+            onclick="checkPassword()">
+
+            ورود
+
+        </button>
+
+
+        <div id="error"></div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================
+     FIREFOX BLOCK
+========================= -->
+
+<div
+    id="blocked"
+    class="blocked">
+
+    <div style="font-size:70px;">
+        🦊
+    </div>
+
+    <h1>
+        مرورگر پشتیبانی نمی‌شود
+    </h1>
+
+    <p>
+        این نسخه از سایت برای Firefox فعال نیست.
+        لطفاً برای تجربه بهتر از Microsoft Edge
+        یا یک مرورگر مدرن استفاده کنید.
+    </p>
+
+    <button
+        onclick="location.href='https://www.microsoft.com/edge'">
+
+        استفاده از Microsoft Edge
+
+    </button>
+
+</div>
+
+
+
+<script>
+
+/* =================================
+   تنظیمات
+================================= */
+
+const DEVELOPER_PASSWORD =
+    "berost91";
+
+
+/* =================================
+   عناصر
+================================= */
+
+const loadingPage =
+    document.getElementById(
+        "loadingPage"
+    );
+
+const blocked =
+    document.getElementById(
+        "blocked"
+    );
+
+const progressFill =
+    document.getElementById(
+        "progressFill"
+    );
+
+const percent =
+    document.getElementById(
+        "percent"
+    );
+
+const developerButton =
+    document.getElementById(
+        "developerButton"
+    );
+
+const passwordBox =
+    document.getElementById(
+        "passwordBox"
+    );
+
+
+/* =================================
+   تشخیص دستگاه
+================================= */
+
+function isMobile() {
+
+    return (
+        /Android|iPhone|iPad|iPod|Windows Phone/i
+        .test(navigator.userAgent)
+    );
+
+}
+
+
+/* =================================
+   تشخیص Internet Explorer
+================================= */
+
+function isInternetExplorer() {
+
+    return (
+        navigator.userAgent.indexOf(
+            "MSIE "
+        ) !== -1
+        ||
+        navigator.userAgent.indexOf(
+            "Trident/"
+        ) !== -1
+    );
+
+}
+
+
+/* =================================
+   تشخیص Firefox
+================================= */
+
+function isFirefox() {
+
+    return (
+        navigator.userAgent
+            .toLowerCase()
+            .includes("firefox")
+    );
+
+}
+
+
+/* =================================
+   انتخاب پوشه
+================================= */
+
+function chooseFolder() {
+
+    if (isFirefox()) {
+
+        loadingPage.style.display =
+            "none";
+
+        blocked.style.display =
+            "block";
+
+        return null;
+
+    }
+
+
+    if (isInternetExplorer()) {
+
+        return "1";
+
+    }
+
+
+    if (isMobile()) {
+
+        return "3";
+
+    }
+
+
+    return "2";
+
+}
+
+
+/* =================================
+   شروع لودینگ
+================================= */
+
+let progress = 0;
+
+let loadingStopped = false;
+
+let selectedFolder =
+    chooseFolder();
+
+
+if (selectedFolder !== null) {
+
+    const loading =
+        setInterval(
+            function() {
+
+                if (loadingStopped) {
+
+                    clearInterval(
+                        loading
+                    );
+
+                    return;
+
+                }
+
+
+                progress++;
+
+
+                progressFill.style.width =
+                    progress + "%";
+
+
+                percent.textContent =
+                    progress + "%";
+
+
+                if (progress >= 100) {
+
+                    clearInterval(
+                        loading
+                    );
+
+
+                    setTimeout(
+                        function() {
+
+                            location.href =
+                                selectedFolder +
+                                "/index.html";
+
+                        },
+                        250
+                    );
+
+                }
+
+            },
+            35
+        );
+
+}
+
+
+/* =================================
+   حالت برنامه‌نویس
+================================= */
+
+developerButton.onclick =
+    function() {
+
+        loadingStopped =
+            true;
+
+
+        passwordBox.style.display =
+            "block";
+
+
+        developerButton.style.display =
+            "none";
+
+
+        percent.textContent =
+            "لودینگ متوقف شد";
+
+    };
+
+
+/* =================================
+   بررسی رمز
+================================= */
+
+function checkPassword() {
+
+    const password =
+        document.getElementById(
+            "password"
+        ).value;
+
+
+    const error =
+        document.getElementById(
+            "error"
+        );
+
+
+    if (
+        password ===
+        DEVELOPER_PASSWORD
+    ) {
+
+        error.textContent =
+            "";
+
+
+        location.href =
+            "4/index.html";
+
+
+    } else {
+
+        error.textContent =
+            "❌ رمز عبور اشتباه است.";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

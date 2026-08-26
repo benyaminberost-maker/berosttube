@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>Berost Tube - Classic</title>
+
+    <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+
+<body>
+
+<div id="header">
+
+    <div id="logo">
+        <span class="logo-box">B</span>
+        <span>Berost Tube</span>
+    </div>
+
+    <div id="search">
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="جستجوی ویدیو..."
+        >
+
+        <button id="searchButton">
+            جستجو
+        </button>
+    </div>
+
+    <button id="uploadTop">
+        + آپلود
+    </button>
+
+</div>
+
+
+<div id="sidebar">
+
+    <button class="menu active" data-page="home">
+        خانه
+    </button>
+
+    <button class="menu" data-page="short">
+        ویدیوهای کوتاه
+    </button>
+
+    <button class="menu" data-page="long">
+        ویدیوهای بلند
+    </button>
+
+</div>
+
+
+<div id="main">
+
+    <div id="welcome">
+
+        <h1>Berost Tube</h1>
+
+        <p>
+            نسخه کلاسیک برای مرورگرهای قدیمی
+        </p>
+
+        <button id="uploadWelcome">
+            + آپلود ویدیو
+        </button>
+
+    </div>
+
+
+    <h2 id="sectionTitle">
+        ویدیوهای جدید
+    </h2>
+
+    <div id="loading">
+        در حال دریافت ویدیوها...
+    </div>
+
+    <div id="videoGrid"></div>
+
+</div>
+
+
+<!-- PLAYER -->
+
+<div id="playerModal" class="modal">
+
+    <div class="playerWindow">
+
+        <button
+            id="closePlayer"
+            class="closeButton"
+        >
+            X
+        </button>
+
+        <video
+            id="videoPlayer"
+            controls
+            preload="metadata"
+        ></video>
+
+        <h2 id="playerTitle"></h2>
+
+        <div id="playerViews"></div>
+
+        <p id="playerDescription"></p>
+
+    </div>
+
+</div>
+
+
+<!-- UPLOAD -->
+
+<div id="uploadModal" class="modal">
+
+    <div class="uploadWindow">
+
+        <button
+            id="closeUpload"
+            class="closeButton"
+        >
+            X
+        </button>
+
+        <h2>آپلود ویدیو</h2>
+
+
+        <div id="passwordBox">
+
+            <p>
+                رمز آپلود را وارد کنید:
+            </p>
+
+            <input
+                type="password"
+                id="uploadPassword"
+            >
+
+            <button id="passwordButton">
+                ورود
+            </button>
+
+            <div id="passwordError"></div>
+
+        </div>
+
+
+        <div id="uploadForm">
+
+            <p>
+                نوع ویدیو:
+            </p>
+
+            <button
+                class="typeButton selected"
+                data-type="short"
+            >
+                ویدیوی کوتاه
+            </button>
+
+            <button
+                class="typeButton"
+                data-type="long"
+            >
+                ویدیوی بلند
+            </button>
+
+
+            <p>فایل ویدیو:</p>
+
+            <input
+                type="file"
+                id="videoFile"
+                accept="video/*"
+            >
+
+
+            <p>تصویر بندانگشتی:</p>
+
+            <input
+                type="file"
+                id="thumbnailFile"
+                accept="image/*"
+            >
+
+
+            <p>عنوان:</p>
+
+            <input
+                type="text"
+                id="videoTitle"
+            >
+
+
+            <p>توضیحات:</p>
+
+            <textarea
+                id="videoDescription"
+            ></textarea>
+
+
+            <button
+                id="uploadButton"
+                class="mainButton"
+            >
+                آپلود ویدیو
+            </button>
+
+
+            <div id="uploadStatus"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script
+    type="text/javascript"
+    src="app.js">
+</script>
+
+</body>
+</html>

@@ -1,0 +1,788 @@
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: #0f0f0f;
+}
+
+body {
+    margin: 0;
+    background: #0f0f0f;
+    color: #fff;
+    font-family: Tahoma, Arial, sans-serif;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    touch-action: manipulation;
+}
+
+.hidden {
+    display: none !important;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.header {
+    height: 62px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+
+    padding: 8px 20px;
+
+    position: sticky;
+    top: 0;
+
+    z-index: 100;
+
+    background: #111;
+
+    border-bottom: 1px solid #252525;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+
+    white-space: nowrap;
+}
+
+.logo span {
+    color: #ff1744;
+}
+
+
+.search-box {
+    width: 100%;
+    max-width: 600px;
+
+    margin: auto;
+
+    display: flex;
+
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+
+    height: 42px;
+
+    padding:
+        0 45px
+        0 18px;
+
+    border-radius: 22px;
+
+    border: 1px solid #333;
+
+    outline: none;
+
+    background: #1a1a1a;
+
+    color: #fff;
+
+    font-size: 14px;
+}
+
+.search-box input:focus {
+    border-color: #555;
+}
+
+.search-box button {
+    position: absolute;
+
+    left: 4px;
+    top: 4px;
+
+    width: 34px;
+    height: 34px;
+
+    border: 0;
+
+    border-radius: 50%;
+
+    background: transparent;
+
+    color: #aaa;
+
+    font-size: 17px;
+}
+
+
+/* =========================
+   NAVIGATION
+========================= */
+
+.navigation {
+    display: flex;
+
+    gap: 8px;
+
+    padding: 12px 20px;
+
+    border-bottom: 1px solid #202020;
+
+    overflow-x: auto;
+
+    scrollbar-width: none;
+}
+
+.navigation::-webkit-scrollbar {
+    display: none;
+}
+
+.nav-button {
+    flex: 0 0 auto;
+
+    border: 0;
+
+    padding:
+        9px 17px;
+
+    border-radius: 20px;
+
+    background: #222;
+
+    color: #ddd;
+
+    font-size: 13px;
+}
+
+.nav-button:active {
+    transform: scale(.96);
+}
+
+.nav-button.active {
+    background: #fff;
+    color: #111;
+}
+
+
+/* =========================
+   PAGE
+========================= */
+
+.page {
+    max-width: 1400px;
+
+    margin: auto;
+
+    padding:
+        18px 20px
+        50px;
+}
+
+.page-title {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+}
+
+.page-title h1 {
+    margin: 0;
+
+    font-size: 22px;
+}
+
+.page-title span {
+    color: #777;
+
+    font-size: 12px;
+}
+
+
+/* =========================
+   VIDEO GRID
+========================= */
+
+.video-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 22px;
+}
+
+.video-card {
+    cursor: pointer;
+
+    min-width: 0;
+
+    transition:
+        transform .12s ease;
+}
+
+.video-card:active {
+    transform: scale(.97);
+}
+
+.thumbnail {
+    width: 100%;
+
+    aspect-ratio: 16 / 9;
+
+    position: relative;
+
+    overflow: hidden;
+
+    border-radius: 10px;
+
+    background: #181818;
+}
+
+.thumbnail img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+}
+
+.no-thumbnail {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    font-size: 40px;
+
+    color: #555;
+}
+
+.thumbnail .type {
+    position: absolute;
+
+    right: 7px;
+    bottom: 7px;
+
+    padding:
+        4px 7px;
+
+    border-radius: 4px;
+
+    background:
+        rgba(0,0,0,.85);
+
+    color: #fff;
+
+    font-size: 10px;
+}
+
+.card-info {
+    padding:
+        9px 2px;
+}
+
+.card-info h2 {
+    margin: 0;
+
+    font-size: 15px;
+
+    line-height: 1.7;
+
+    font-weight: bold;
+
+    display: -webkit-box;
+
+    -webkit-line-clamp: 2;
+
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
+
+.card-meta {
+    color: #777;
+
+    margin-top: 6px;
+
+    font-size: 11px;
+}
+
+
+/* =========================
+   SHORTS
+========================= */
+
+.shorts-page {
+    padding: 0;
+}
+
+.shorts-header {
+    position: fixed;
+
+    top: 0;
+    right: 0;
+    left: 0;
+
+    height: 58px;
+
+    z-index: 200;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding:
+        8px 15px;
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(0,0,0,.85),
+            transparent
+        );
+}
+
+.back-button,
+.sound-button {
+    border: 0;
+
+    color: #fff;
+
+    background:
+        rgba(30,30,30,.75);
+
+    border-radius: 50%;
+
+    min-width: 42px;
+    min-height: 42px;
+
+    font-size: 18px;
+}
+
+.shorts-container {
+    width: 100%;
+
+    height: 100dvh;
+
+    overflow-y: auto;
+
+    scroll-snap-type: y mandatory;
+
+    scrollbar-width: none;
+
+    background: #000;
+}
+
+.shorts-container::-webkit-scrollbar {
+    display: none;
+}
+
+.short-item {
+    width: 100%;
+
+    height: 100dvh;
+
+    min-height: 100dvh;
+
+    position: relative;
+
+    scroll-snap-align: start;
+
+    background: #000;
+
+    overflow: hidden;
+}
+
+.short-video {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: contain;
+
+    background: #000;
+}
+
+.short-gradient {
+    position: absolute;
+
+    right: 0;
+    left: 0;
+    bottom: 0;
+
+    height: 35%;
+
+    pointer-events: none;
+
+    background:
+        linear-gradient(
+            transparent,
+            rgba(0,0,0,.85)
+        );
+}
+
+.short-info {
+    position: absolute;
+
+    right: 18px;
+    bottom: 25px;
+
+    max-width: 72%;
+
+    z-index: 5;
+
+    text-shadow:
+        0 2px 8px #000;
+}
+
+.short-info h2 {
+    margin:
+        0 0 8px;
+
+    font-size: 18px;
+}
+
+.short-info p {
+    margin:
+        0 0 8px;
+
+    color: #ddd;
+
+    font-size: 13px;
+
+    line-height: 1.7;
+}
+
+.short-meta {
+    color: #bbb;
+
+    font-size: 11px;
+}
+
+.short-controls {
+    position: absolute;
+
+    left: 15px;
+    bottom: 25px;
+
+    z-index: 10;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.short-controls button {
+    width: 46px;
+    height: 46px;
+
+    border: 0;
+
+    border-radius: 50%;
+
+    background:
+        rgba(30,30,30,.8);
+
+    color: #fff;
+
+    font-size: 17px;
+}
+
+
+/* =========================
+   WATCH
+========================= */
+
+.watch-header {
+    margin-bottom: 15px;
+}
+
+.watch-content {
+    max-width: 1000px;
+
+    margin: auto;
+}
+
+.player-container {
+    width: 100%;
+
+    background: #000;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+.main-player {
+    width: 100%;
+
+    max-height: 75vh;
+
+    display: block;
+
+    background: #000;
+}
+
+.watch-info {
+    padding:
+        18px 5px;
+}
+
+.watch-info h1 {
+    margin:
+        0 0 10px;
+
+    font-size: 22px;
+
+    line-height: 1.7;
+}
+
+.watch-meta {
+    color: #888;
+
+    font-size: 12px;
+
+    margin-bottom: 15px;
+}
+
+.watch-description {
+    color: #ccc;
+
+    font-size: 14px;
+
+    line-height: 2;
+
+    white-space: pre-wrap;
+}
+
+
+/* =========================
+   LOADING
+========================= */
+
+.loading,
+.empty,
+.error {
+    width: 100%;
+
+    text-align: center;
+
+    padding: 70px 20px;
+
+    color: #777;
+}
+
+
+/* =========================
+   MOBILE NAV
+========================= */
+
+.bottom-nav {
+    display: none;
+}
+
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 1050px) {
+
+    .video-grid {
+        grid-template-columns:
+            repeat(3, 1fr);
+    }
+
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 700px) {
+
+    .header {
+        height: 58px;
+
+        padding:
+            8px 10px;
+
+        gap: 10px;
+    }
+
+    .logo {
+        font-size: 16px;
+    }
+
+    .search-box {
+        max-width: none;
+    }
+
+    .search-box input {
+        height: 38px;
+
+        font-size: 12px;
+    }
+
+    .navigation {
+        padding:
+            10px;
+    }
+
+    .page {
+        padding:
+            14px 10px
+            80px;
+    }
+
+    .page-title h1 {
+        font-size: 18px;
+    }
+
+    .video-grid {
+        grid-template-columns: 1fr;
+
+        gap: 18px;
+    }
+
+    .thumbnail {
+        border-radius: 8px;
+    }
+
+    .card-info h2 {
+        font-size: 14px;
+    }
+
+    .watch-content {
+        width: 100%;
+    }
+
+    .player-container {
+        border-radius: 0;
+    }
+
+    .main-player {
+        max-height: none;
+    }
+
+    .watch-info {
+        padding:
+            15px 12px;
+    }
+
+    .watch-info h1 {
+        font-size: 18px;
+    }
+
+    .short-info {
+        right: 12px;
+        bottom: 22px;
+
+        max-width: 75%;
+    }
+
+    .short-info h2 {
+        font-size: 16px;
+    }
+
+    .short-info p {
+        font-size: 12px;
+    }
+
+    .short-controls {
+        left: 10px;
+        bottom: 22px;
+    }
+
+    .short-controls button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .bottom-nav {
+        position: fixed;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: space-around;
+
+        right: 0;
+        left: 0;
+        bottom: 0;
+
+        height: 62px;
+
+        z-index: 500;
+
+        background:
+            rgba(18,18,18,.97);
+
+        border-top:
+            1px solid #292929;
+
+        padding-bottom:
+            env(safe-area-inset-bottom);
+    }
+
+    .bottom-nav button {
+        border: 0;
+
+        background: transparent;
+
+        color: #aaa;
+
+        min-width: 70px;
+
+        height: 55px;
+
+        font-size: 17px;
+    }
+
+    .bottom-nav small {
+        display: block;
+
+        margin-top: 2px;
+
+        font-size: 10px;
+    }
+
+}
+
+
+/* =========================
+   VERY SMALL PHONES
+========================= */
+
+@media (max-width: 400px) {
+
+    .logo {
+        display: none;
+    }
+
+    .short-info {
+        max-width: 70%;
+    }
+
+}

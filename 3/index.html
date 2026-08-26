@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    >
+
+    <meta
+        name="theme-color"
+        content="#0f0f0f"
+    >
+
+    <title>Berost Tube</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header class="header">
+
+    <div class="logo">
+        🎬 <span>Berost</span> Tube
+    </div>
+
+    <div class="search-box">
+
+        <input
+            id="searchInput"
+            type="search"
+            placeholder="جستجوی ویدیو..."
+            autocomplete="off"
+        >
+
+        <button
+            id="searchButton"
+            type="button">
+            🔍
+        </button>
+
+    </div>
+
+</header>
+
+
+
+<!-- =========================
+     NAVIGATION
+========================= -->
+
+<nav class="navigation">
+
+    <button
+        id="homeBtn"
+        class="nav-button active"
+        type="button">
+        🏠 خانه
+    </button>
+
+    <button
+        id="shortsBtn"
+        class="nav-button"
+        type="button">
+        🎬 Shorts
+    </button>
+
+    <button
+        id="longBtn"
+        class="nav-button"
+        type="button">
+        📺 ویدیوهای بلند
+    </button>
+
+</nav>
+
+
+
+<!-- =========================
+     HOME
+========================= -->
+
+<section
+    id="homePage"
+    class="page">
+
+    <div class="page-title">
+
+        <h1>
+            ویدیوهای جدید
+        </h1>
+
+        <span id="videoCount">
+            0 ویدیو
+        </span>
+
+    </div>
+
+
+    <div
+        id="videoGrid"
+        class="video-grid">
+
+        <div class="loading">
+            در حال دریافت ویدیوها...
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================
+     SHORTS
+========================= -->
+
+<section
+    id="shortsPage"
+    class="page hidden">
+
+    <div class="shorts-header">
+
+        <button
+            id="closeShorts"
+            class="back-button"
+            type="button">
+            ←
+        </button>
+
+        <strong>
+            🎬 Berost Shorts
+        </strong>
+
+        <button
+            id="soundButton"
+            class="sound-button"
+            type="button">
+            🔇
+        </button>
+
+    </div>
+
+
+    <div
+        id="shortsContainer"
+        class="shorts-container">
+
+        <div class="loading">
+            در حال دریافت Shorts...
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================
+     WATCH PAGE
+========================= -->
+
+<section
+    id="watchPage"
+    class="page hidden">
+
+    <div class="watch-header">
+
+        <button
+            id="backWatch"
+            class="back-button"
+            type="button">
+            ← برگشت
+        </button>
+
+    </div>
+
+
+    <div class="watch-content">
+
+        <div class="player-container">
+
+            <video
+                id="mainPlayer"
+                class="main-player"
+                controls
+                playsinline
+                preload="metadata">
+            </video>
+
+        </div>
+
+
+        <article class="watch-info">
+
+            <h1 id="watchTitle">
+                عنوان ویدیو
+            </h1>
+
+
+            <div
+                id="watchMeta"
+                class="watch-meta">
+            </div>
+
+
+            <div
+                id="watchDescription"
+                class="watch-description">
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================
+     MOBILE BOTTOM BAR
+========================= -->
+
+<nav class="bottom-nav">
+
+    <button
+        id="bottomHome"
+        type="button">
+        🏠
+        <small>خانه</small>
+    </button>
+
+    <button
+        id="bottomShorts"
+        type="button">
+        🎬
+        <small>Shorts</small>
+    </button>
+
+    <button
+        id="bottomLong"
+        type="button">
+        📺
+        <small>بلند</small>
+    </button>
+
+</nav>
+
+
+
+<script>
+
+/* =========================================
+   SUPABASE
+========================================= */
+
+const SUPABASE_URL =
+    "https://krmpxadhdqxsbwpeylrn.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_YdkoYg6ffbW9hzlgF3SAog_s49_gE4N";
+
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const homePage =
+    document.getElementById("homePage");
+
+const shortsPage =
+    document.getElementById("shortsPage");
+
+const watchPage =
+    document.getElementById("watchPage");
+
+const videoGrid =
+    document.getElementById("videoGrid");
+
+const shortsContainer =
+    document.getElementById("shortsContainer");
+
+const mainPlayer =
+    document.getElementById("mainPlayer");
+
+const searchInput =
+    document.getElementById("searchInput");
+
+const videoCount =
+    document.getElementById("videoCount");
+
+const soundButton =
+    document.getElementById("soundButton");
+
+
+/* =========================================
+   DATA
+========================================= */
+
+let videos = [];
+
+let soundEnabled = false;
+
+let currentPage = "home";
+
+
+/* =========================================
+   SUPABASE REQUEST
+========================================= */
+
+async function getVideos() {
+
+    try {
+
+        const response = await fetch(
+
+            SUPABASE_URL +
+            "/rest/v1/videos" +
+            "?select=*" +
+            "&order=created_at.desc",
+
+            {
+                method: "GET",
+
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Authorization":
+                        "Bearer " + SUPABASE_KEY
+                }
+            }
+
+        );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "خطا در دریافت اطلاعات از Supabase"
+            );
+
+        }
+
+
+        videos =
+            await response.json();
+
+
+        renderHome(
+            videos
+        );
+
+        renderShorts();
+
+
+    } catch (error) {
+
+        videoGrid.innerHTML =
+
+            "<div class='error'>" +
+
+            "❌ " +
+
+            error.message +
+
+            "</div>";
+
+    }
+
+}
+
+
+/* =========================================
+   HOME
+========================================= */
+
+function renderHome(list) {
+
+    videoGrid.innerHTML = "";
+
+
+    videoCount.textContent =
+        list.length +
+        " ویدیو";
+
+
+    if (!list.length) {
+
+        videoGrid.innerHTML =
+
+            "<div class='empty'>" +
+
+            "🎬 ویدیویی پیدا نشد" +
+
+            "</div>";
+
+        return;
+
+    }
+
+
+    list.forEach(function(video) {
+
+        const card =
+            document.createElement("article");
+
+
+        card.className =
+            "video-card";
+
+
+        const thumbnail =
+            video.thumbnail_url || "";
+
+
+        const title =
+            video.title ||
+            "بدون عنوان";
+
+
+        const type =
+            video.video_type === "short"
+                ? "🎬 کوتاه"
+                : "📺 بلند";
+
+
+        const views =
+            Number(
+                video.views || 0
+            );
+
+
+        card.innerHTML = `
+
+            <div class="thumbnail">
+
+                ${
+                    thumbnail
+
+                    ?
+
+                    `<img
+                        src="${escapeHTML(thumbnail)}"
+                        alt=""
+                        loading="lazy"
+                    >`
+
+                    :
+
+                    `<div class="no-thumbnail">
+                        🎬
+                    </div>`
+                }
+
+                <span class="type">
+                    ${type}
+                </span>
+
+            </div>
+
+
+            <div class="card-info">
+
+                <h2>
+                    ${escapeHTML(title)}
+                </h2>
+
+                <div class="card-meta">
+                    👁 ${formatNumber(views)}
+                    بازدید
+                </div>
+
+            </div>
+
+        `;
+
+
+        card.addEventListener(
+            "click",
+            function() {
+
+                if (
+                    video.video_type === "short"
+                ) {
+
+                    openShorts(
+                        video.id
+                    );
+
+                } else {
+
+                    openWatch(
+                        video
+                    );
+
+                }
+
+            }
+        );
+
+
+        videoGrid.appendChild(
+            card
+        );
+
+    });
+
+}
+
+
+/* =========================================
+   SHORTS
+========================================= */
+
+function renderShorts() {
+
+    shortsContainer.innerHTML = "";
+
+
+    const shorts =
+        videos.filter(
+            function(video) {
+
+                return (
+                    video.video_type ===
+                    "short"
+                );
+
+            }
+        );
+
+
+    if (!shorts.length) {
+
+        shortsContainer.innerHTML =
+
+            "<div class='empty'>" +
+
+            "🎬 هنوز Short وجود ندارد" +
+
+            "</div>";
+
+        return;
+
+    }
+
+
+    shorts.forEach(
+        function(video, index) {
+
+            const item =
+                document.createElement(
+                    "article"
+                );
+
+
+            item.className =
+                "short-item";
+
+
+            item.dataset.index =
+                index;
+
+
+            item.innerHTML = `
+
+                <video
+
+                    class="short-video"
+
+                    src="${escapeHTML(
+                        video.video_url || ""
+                    )}"
+
+                    ${
+                        video.thumbnail_url
+
+                        ?
+
+                        `poster="${escapeHTML(
+                            video.thumbnail_url
+                        )}"`
+
+                        :
+
+                        ""
+                    }
+
+                    muted
+
+                    loop
+
+                    playsinline
+
+                    preload="metadata">
+
+                </video>
+
+
+                <div class="short-gradient"></div>
+
+
+                <div class="short-info">
+
+                    <h2>
+                        ${escapeHTML(
+                            video.title ||
+                            "بدون عنوان"
+                        )}
+                    </h2>
+
+                    <p>
+                        ${escapeHTML(
+                            video.description ||
+                            ""
+                        )}
+                    </p>
+
+                    <div class="short-meta">
+
+                        👁
+                        ${formatNumber(
+                            video.views || 0
+                        )}
+                        بازدید
+
+                    </div>
+
+                </div>
+
+
+                <div class="short-controls">
+
+                    <button
+                        class="short-sound"
+                        type="button">
+
+                        🔇
+
+                    </button>
+
+                    <button
+                        class="short-pause"
+                        type="button">
+
+                        ▶
+
+                    </button>
+
+                </div>
+
+            `;
+
+
+            shortsContainer.appendChild(
+                item
+            );
+
+        }
+    );
+
+
+    setupShortsObserver();
+
+    setupShortButtons();
+
+}
+
+
+/* =========================================
+   SHORTS OBSERVER
+========================================= */
+
+let shortsObserver = null;
+
+
+function setupShortsObserver() {
+
+    if (shortsObserver) {
+
+        shortsObserver.disconnect();
+
+    }
+
+
+    const shortItems =
+        document.querySelectorAll(
+            ".short-item"
+        );
+
+
+    shortsObserver =
+        new IntersectionObserver(
+
+            function(entries) {
+
+                entries.forEach(
+                    function(entry) {
+
+                        const video =
+                            entry.target
+                                .querySelector(
+                                    ".short-video"
+                                );
+
+
+                        if (
+                            entry.isIntersecting
+                        ) {
+
+                            video.muted =
+                                !soundEnabled;
+
+
+                            video.play()
+                                .then(
+                                    function() {}
+                                )
+                                .catch(
+                                    function() {}
+                                );
+
+
+                            entry.target
+                                .classList
+                                .add("playing");
+
+
+                        } else {
+
+                            video.pause();
+
+                            entry.target
+                                .classList
+                                .remove(
+                                    "playing"
+                                );
+
+                        }
+
+                    }
+                );
+
+            },
+
+            {
+                threshold: 0.65
+            }
+
+        );
+
+
+    shortItems.forEach(
+        function(item) {
+
+            shortsObserver.observe(
+                item
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================
+   SHORT BUTTONS
+========================================= */
+
+function setupShortButtons() {
+
+    const soundButtons =
+        document.querySelectorAll(
+            ".short-sound"
+        );
+
+
+    const pauseButtons =
+        document.querySelectorAll(
+            ".short-pause"
+        );
+
+
+    soundButtons.forEach(
+        function(button) {
+
+            button.addEventListener(
+                "click",
+                function(event) {
+
+                    event.stopPropagation();
+
+                    enableSound();
+
+                }
+            );
+
+        }
+    );
+
+
+    pauseButtons.forEach(
+        function(button) {
+
+            button.addEventListener(
+                "click",
+                function(event) {
+
+                    event.stopPropagation();
+
+
+                    const item =
+                        button.closest(
+                            ".short-item"
+                        );
+
+
+                    const video =
+                        item.querySelector(
+                            ".short-video"
+                        );
+
+
+                    if (
+                        video.paused
+                    ) {
+
+                        video.play();
+
+                        button.textContent =
+                            "⏸";
+
+                    } else {
+
+                        video.pause();
+
+                        button.textContent =
+                            "▶";
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================
+   ENABLE SOUND
+========================================= */
+
+function enableSound() {
+
+    soundEnabled = true;
+
+
+    soundButton.textContent =
+        "🔊";
+
+
+    const shortVideos =
+        document.querySelectorAll(
+            ".short-video"
+        );
+
+
+    shortVideos.forEach(
+        function(video) {
+
+            video.muted = false;
+
+        }
+    );
+
+
+    const buttons =
+        document.querySelectorAll(
+            ".short-sound"
+        );
+
+
+    buttons.forEach(
+        function(button) {
+
+            button.textContent =
+                "🔊";
+
+        }
+    );
+
+
+    const active =
+        document.querySelector(
+            ".short-item.playing .short-video"
+        );
+
+
+    if (active) {
+
+        active.play().catch(
+            function() {}
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   FIRST TOUCH
+========================================= */
+
+document.addEventListener(
+    "touchstart",
+    function() {
+
+        if (!soundEnabled) {
+
+            enableSound();
+
+        }
+
+    },
+    {
+        once: true,
+        passive: true
+    }
+);
+
+
+/* =========================================
+   FIRST CLICK
+========================================= */
+
+document.addEventListener(
+    "click",
+    function() {
+
+        if (!soundEnabled) {
+
+            enableSound();
+
+        }
+
+    },
+    {
+        once: true
+    }
+);
+
+
+/* =========================================
+   OPEN SHORTS
+========================================= */
+
+function openShorts(id) {
+
+    showPage(
+        "shorts"
+    );
+
+
+    const index =
+        videos.findIndex(
+            function(video) {
+
+                return (
+                    String(video.id) ===
+                    String(id)
+                );
+
+            }
+        );
+
+
+    if (index < 0) {
+        return;
+    }
+
+
+    setTimeout(
+        function() {
+
+            const items =
+                document.querySelectorAll(
+                    ".short-item"
+                );
+
+
+            if (items[index]) {
+
+                items[index].scrollIntoView({
+                    behavior: "instant"
+                });
+
+            }
+
+        },
+        50
+    );
+
+}
+
+
+/* =========================================
+   OPEN LONG VIDEO
+========================================= */
+
+function openWatch(video) {
+
+    showPage(
+        "watch"
+    );
+
+
+    mainPlayer.pause();
+
+
+    mainPlayer.src =
+        video.video_url || "";
+
+
+    if (video.thumbnail_url) {
+
+        mainPlayer.poster =
+            video.thumbnail_url;
+
+    } else {
+
+        mainPlayer.removeAttribute(
+            "poster"
+        );
+
+    }
+
+
+    document.getElementById(
+        "watchTitle"
+    ).textContent =
+        video.title ||
+        "بدون عنوان";
+
+
+    document.getElementById(
+        "watchDescription"
+    ).textContent =
+        video.description ||
+        "";
+
+
+    document.getElementById(
+        "watchMeta"
+    ).textContent =
+
+        "👁 " +
+        formatNumber(
+            video.views || 0
+        ) +
+        " بازدید";
+
+
+    window.scrollTo(
+        0,
+        0
+    );
+
+}
+
+
+/* =========================================
+   SHOW PAGE
+========================================= */
+
+function showPage(page) {
+
+    homePage.classList.add(
+        "hidden"
+    );
+
+    shortsPage.classList.add(
+        "hidden"
+    );
+
+    watchPage.classList.add(
+        "hidden"
+    );
+
+
+    if (page === "home") {
+
+        homePage.classList.remove(
+            "hidden"
+        );
+
+    }
+
+
+    if (page === "shorts") {
+
+        shortsPage.classList.remove(
+            "hidden"
+        );
+
+    }
+
+
+    if (page === "watch") {
+
+        watchPage.classList.remove(
+            "hidden"
+        );
+
+    }
+
+
+    currentPage =
+        page;
+
+
+    window.scrollTo(
+        0,
+        0
+    );
+
+}
+
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+function setActiveButton(button) {
+
+    document
+        .querySelectorAll(
+            ".nav-button"
+        )
+        .forEach(
+            function(btn) {
+
+                btn.classList.remove(
+                    "active"
+                );
+
+            }
+        );
+
+
+    if (button) {
+
+        button.classList.add(
+            "active"
+        );
+
+    }
+
+}
+
+
+document.getElementById(
+    "homeBtn"
+).onclick = function() {
+
+    showPage("home");
+
+    renderHome(videos);
+
+    setActiveButton(this);
+
+};
+
+
+document.getElementById(
+    "shortsBtn"
+).onclick = function() {
+
+    showPage("shorts");
+
+    setActiveButton(this);
+
+};
+
+
+document.getElementById(
+    "longBtn"
+).onclick = function() {
+
+    showPage("home");
+
+    renderHome(
+        videos.filter(
+            function(video) {
+
+                return (
+                    video.video_type ===
+                    "long"
+                );
+
+            }
+        )
+    );
+
+    setActiveButton(this);
+
+};
+
+
+/* =========================================
+   MOBILE NAV
+========================================= */
+
+document.getElementById(
+    "bottomHome"
+).onclick = function() {
+
+    showPage("home");
+
+    renderHome(videos);
+
+};
+
+
+document.getElementById(
+    "bottomShorts"
+).onclick = function() {
+
+    showPage("shorts");
+
+};
+
+
+document.getElementById(
+    "bottomLong"
+).onclick = function() {
+
+    showPage("home");
+
+    renderHome(
+        videos.filter(
+            function(video) {
+
+                return (
+                    video.video_type ===
+                    "long"
+                );
+
+            }
+        )
+    );
+
+};
+
+
+/* =========================================
+   BACK
+========================================= */
+
+document.getElementById(
+    "closeShorts"
+).onclick = function() {
+
+    showPage("home");
+
+    renderHome(videos);
+
+};
+
+
+document.getElementById(
+    "backWatch"
+).onclick = function() {
+
+    mainPlayer.pause();
+
+    mainPlayer.removeAttribute(
+        "src"
+    );
+
+    showPage("home");
+
+    renderHome(videos);
+
+};
+
+
+/* =========================================
+   SOUND BUTTON
+========================================= */
+
+soundButton.onclick =
+    function() {
+
+        if (!soundEnabled) {
+
+            enableSound();
+
+            return;
+
+        }
+
+
+        soundEnabled =
+            false;
+
+
+        soundButton.textContent =
+            "🔇";
+
+
+        document
+            .querySelectorAll(
+                ".short-video"
+            )
+            .forEach(
+                function(video) {
+
+                    video.muted =
+                        true;
+
+                }
+            );
+
+    };
+
+
+/* =========================================
+   SEARCH
+========================================= */
+
+function performSearch() {
+
+    const text =
+        searchInput.value
+            .trim()
+            .toLowerCase();
+
+
+    if (!text) {
+
+        renderHome(videos);
+
+        return;
+
+    }
+
+
+    const result =
+        videos.filter(
+            function(video) {
+
+                const title =
+                    String(
+                        video.title ||
+                        ""
+                    ).toLowerCase();
+
+
+                const description =
+                    String(
+                        video.description ||
+                        ""
+                    ).toLowerCase();
+
+
+                return (
+                    title.includes(text) ||
+                    description.includes(text)
+                );
+
+            }
+        );
+
+
+    showPage(
+        "home"
+    );
+
+
+    renderHome(
+        result
+    );
+
+}
+
+
+searchInput.addEventListener(
+    "input",
+    performSearch
+);
+
+
+document.getElementById(
+    "searchButton"
+).onclick =
+    performSearch;
+
+
+/* =========================================
+   HELPERS
+========================================= */
+
+function formatNumber(number) {
+
+    number =
+        Number(number || 0);
+
+
+    return number.toLocaleString(
+        "fa-IR"
+    );
+
+}
+
+
+function escapeHTML(text) {
+
+    return String(text || "")
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+}
+
+
+/* =========================================
+   START
+========================================= */
+
+getVideos();
+
+</script>
+
+</body>
+</html>
